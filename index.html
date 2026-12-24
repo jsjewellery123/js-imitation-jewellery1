@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11100e">
+<title>JS JEWELLERY | Premium Store</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --black:#11100e;--panel:#201d18;--gold:#c69b50;
+ --lightgold:#f1d69c;--cream:#faf7f0;--white:#fff;
+ --text:#29251f;--muted:#888;--border:#e9e1d5
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--text);font-family:Arial,sans-serif;line-height:1.5}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:inherit}
+header{
+ background:var(--black);color:white;padding:14px 5%;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;flex-wrap:wrap;position:sticky;top:0;z-index:20;
+ border-bottom:1px solid #574323
+}
+.logo{font:26px Georgia,serif;color:var(--lightgold);letter-spacing:2px}
+nav{display:flex;gap:17px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:var(--gold)}
+.admin-access-dot{width:24px;height:24px;padding:0;border:1px solid #806637;border-radius:50%;background:#201d18;color:#d9bd83;font-size:17px;line-height:20px;cursor:pointer;opacity:.85}
+.admin-access-dot:hover{background:#3a3020;color:#fff;opacity:1}
+.btn{
+ border:0;padding:12px 17px;border-radius:7px;
+ background:linear-gradient(135deg,#d7b36c,#b8873b);
+ color:#17130c;font-weight:bold;box-shadow:0 4px 12px #00000012;
+ transition:.2s
+}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.darkbtn{background:#27231c;color:white}
+.linebtn{background:transparent;color:#a4772c;border:1px solid var(--gold);box-shadow:none}
+.hero{
+ min-height:470px;padding:65px 8%;display:flex;align-items:center;
+ color:white;background:
+ linear-gradient(90deg,#080808ed,#08080855),
+ url('https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1600') center/cover
+}
+.hero-content{max-width:600px}
+.hero small{letter-spacing:4px;color:var(--lightgold)}
+.hero h1{font:clamp(40px,7vw,72px) Georgia,serif;margin:17px 0}
+.hero p{line-height:1.8;max-width:480px;color:#eee}
+.section{padding:55px 6%}
+.heading{text-align:center;font:clamp(28px,4vw,36px) Georgia,serif;margin:0 0 10px}
+.sub{text-align:center;color:var(--muted);margin:0 0 30px}
+.toolbar{max-width:650px;margin:25px auto;display:flex;gap:10px}
+input,textarea,select{
+ width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;
+ background:white;color:#222
+}
+input:focus,textarea:focus,select:focus{outline:2px solid #d5b16d;border-color:transparent}
+.categories{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:20px 0 25px}
+.categories .selected{background:var(--gold);color:#17130c}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.product{
+ background:white;border-radius:13px;overflow:hidden;
+ box-shadow:0 8px 26px #30231112;border:1px solid #eee7dc;
+ transition:transform .2s,box-shadow .2s
+}
+.product:hover{transform:translateY(-4px);box-shadow:0 14px 32px #30231120}
+.product img{width:100%;height:245px;object-fit:cover;background:#eee;display:block}
+.product-info{padding:15px}
+.product-info h3{font:21px Georgia,serif;margin:8px 0}
+.price{font-weight:bold;color:#a4772c;font-size:19px}
+.actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}.actions button{width:100%;min-height:42px;border-radius:8px}
+.actions button{flex:1;padding:10px 5px;font-size:12px}
+.empty{text-align:center;padding:35px;color:#777;grid-column:1/-1}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.feature{
+ background:white;padding:26px;text-align:center;border-radius:12px;
+ border:1px solid #eee7dc;box-shadow:0 6px 20px #3023110b
+}
+.feature strong{display:block;color:#a4772c;font:23px Georgia;margin-bottom:8px}
+footer{background:#111;color:#ddd;text-align:center;padding:35px}
+footer .logo{margin-bottom:12px}
+.overlay{
+ display:none;position:fixed;inset:0;background:#0009;z-index:50;
+ align-items:center;justify-content:center;padding:15px
+}
+.dialog{
+ background:white;width:min(760px,100%);max-height:92vh;overflow:auto;
+ padding:22px;border-radius:16px;box-shadow:0 22px 70px #0005
+}
+.dialog img{width:100%;max-height:390px;object-fit:contain;background:linear-gradient(135deg,#f8f3e9,#eee5d5);border-radius:12px;margin:12px 0}.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}.detail-copy h2{font:clamp(26px,4vw,38px) Georgia,serif;margin:8px 0}.detail-copy p{color:#625b50;line-height:1.8}.detail-actions{display:grid;gap:10px;margin-top:20px}.detail-category{display:inline-block;background:#f5ecd9;color:#8b6428;padding:6px 12px;border-radius:20px;font-size:12px;letter-spacing:.5px}
+.dialoghead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.close{border:0;border-radius:50%;width:35px;height:35px}
+.admin{background:#171717;color:white;padding:45px 6%}
+.admin h2{font:32px Georgia;color:var(--lightgold)}
+.admincard{
+ background:linear-gradient(145deg,#25231f,#1c1b19);
+ padding:22px;border-radius:13px;margin:18px 0;
+ border:1px solid #51432c;box-shadow:0 10px 28px #0003
+}
+.admin label{display:block;color:#ddd;font-size:13px;margin-top:10px}
+.admin input,.admin textarea,.admin select{margin:6px 0}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.admin-list{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #444
+}
+.admin-list img{width:58px;height:58px;object-fit:cover;border-radius:5px}
+.preview{width:130px;height:110px;object-fit:contain;background:#eee;display:none;margin:10px 0;border-radius:7px}
+#voiceBtn{
+ position:fixed;bottom:16px;left:16px;z-index:30;background:#171717;
+ color:var(--lightgold);border:1px solid var(--gold);border-radius:25px;padding:13px
+}
+#toast{
+ display:none;position:fixed;bottom:70px;right:15px;z-index:60;
+ background:#171717;color:white;padding:14px;border-radius:7px;max-width:90%
+}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin:8px 0}
+.field.full{grid-column:1/-1}
+.field label{display:block;font-size:13px;margin-bottom:5px;color:#444}
+.admin .field label{color:#ddd}
+@media(max-width:600px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ .hero{min-height:370px;padding:40px 7%}
+ .section{padding:38px 4%}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product img{height:155px}
+ .product-info{padding:10px}
+ .product-info h3{font-size:17px}
+ .actions{flex-direction:column}
+ .actions button{width:100%}
+ .formgrid{grid-template-columns:1fr}
+ .detail-layout{grid-template-columns:1fr;gap:8px}
+ .dialog{padding:16px}
+ .dialog img{max-height:280px}
+ .field.full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">JS JEWELLERY</div>
+ <nav>
+  <a href="#home">Home</a><a href="#shop">Collection</a>
+  <a href="#about">About</a><a href="#contact">Contact</a>
+  <button class="admin-access-dot" type="button" aria-label="Private admin access" title="" onclick="openAdminAccess()">·</button>
+ </nav>
+ <a class="btn" href="#shop" style="text-decoration:none">Shop Now</a>
+</header>
+
+<section class="hero" id="home">
+ <div class="hero-content">
+  <small>TIMELESS BEAUTY • MODERN ELEGANCE</small>
+  <h1>Elegance in Every Detail.</h1>
+  <p>Discover beautiful jewellery for your special moments. Find your favourite collection at JS JEWELLERY.</p>
+  <a href="#shop"><button class="btn">Explore Collection</button></a>
+ </div>
+</section>
+
+<section class="section" id="shop">
+ <h2 class="heading">Our Collection</h2>
+ <p class="sub">Discover something beautiful.</p>
+ <div class="toolbar">
+  <input id="searchBox" placeholder="Search jewellery..." oninput="renderProducts()">
+ </div>
+ <div class="categories" id="categoryButtons">
+  <button class="btn linebtn selected" onclick="chooseCategory('All',this)">All</button>
+  <button class="btn linebtn" onclick="chooseCategory('Necklace',this)">Necklace</button>
+  <button class="btn linebtn" onclick="chooseCategory('Earrings',this)">Earrings</button>
+  <button class="btn linebtn" onclick="chooseCategory('Ring',this)">Rings</button>
+  <button class="btn linebtn" onclick="chooseCategory('Bracelet',this)">Bracelets</button>
+  <button class="btn linebtn" onclick="chooseCategory('Other',this)">Other</button>
+ </div>
+ <div class="products" id="productGrid"><div class="empty">Loading products...</div></div>
+</section>
+
+<section class="section" id="about" style="background:#eee9df">
+ <h2 class="heading">The JS JEWELLERY Experience</h2>
+ <p class="sub">A little beauty for every special moment.</p>
+ <div class="features">
+  <div class="feature"><strong>Beautiful</strong>Beautifully presented collection</div>
+  <div class="feature"><strong>Personal</strong>Find a style that feels like you</div>
+  <div class="feature"><strong>Simple</strong>Easy shopping and enquiries</div>
+ </div>
+</section>
+
+<section class="section" id="contact">
+ <h2 class="heading">Contact Us</h2>
+ <p class="sub">Have a question about a product?</p>
+ <center><button class="btn" onclick="contactWhatsApp()">Chat on WhatsApp</button></center>
+</section>
+
+<section class="admin" id="admin">
+ <h2>Admin Dashboard</h2>
+ <p style="color:#aaa">Manage your jewellery collection and orders.</p>
+ <div class="admincard" style="text-align:center">
+  <h3 style="color:var(--lightgold);font:26px Georgia,serif">Crafted for Every Special Moment</h3>
+  <p style="color:#ddd;max-width:720px;margin:12px auto;line-height:1.9">At JS JEWELLERY, every detail is chosen to celebrate your personal style. Explore timeless designs, thoughtful finishing and elegant pieces made to accompany your everyday moments and special occasions.</p>
+  <p style="color:#c9b58f;letter-spacing:1px;font-size:12px">TIMELESS DESIGN · ELEGANT DETAILS · PERSONAL STYLE</p>
+ </div>
+ <div class="admincard" id="loginBox" style="display:none">
+  <h3>Admin Login</h3>
+  <label>Email</label><input id="adminEmail" type="email" placeholder="Admin email">
+  <label>Password</label><input id="adminPassword" type="password" placeholder="Password">
+  <button class="btn" onclick="adminLogin()">Login</button>
+  <p id="loginMessage"></p>
+ </div>
+
+ <div id="adminPanel" style="display:none">
+  <div class="admincard">
+   <div class="dialoghead"><h3>Add / Edit Product</h3><button class="btn darkbtn" onclick="adminLogout()">Logout</button></div>
+   <form id="productForm" onsubmit="saveProduct(event)">
+    <input type="hidden" id="editId">
+    <div class="admin-grid">
+     <div><label>Product Name *</label><input id="pName" required></div>
+     <div><label>Price *</label><input id="pPrice" type="number" min="0" step="0.01" required></div>
+     <div><label>Category</label>
+      <select id="pCategory"><option>Necklace</option><option>Earrings</option><option>Ring</option><option>Bracelet</option><option>Other</option></select>
+     </div>
+    </div>
+    <label>Product Photo - Choose From Gallery</label>
+    <input id="pFile" type="file" accept="image/jpeg,image/png,image/webp">
+    <img id="imagePreview" class="preview" alt="Selected product image">
+    <p id="uploadStatus" style="color:#e3c78b;font-size:13px"></p>
+    <label>Or Image URL</label><input id="pImage" type="url" placeholder="https://example.com/photo.jpg">
+    <label>Product Description</label><textarea id="pDescription" rows="3"></textarea>
+    <button class="btn" id="saveButton" type="submit">Save Product</button>
+    <button class="btn darkbtn" type="button" onclick="resetProductForm()">Clear Form</button>
+   </form>
+  </div>
+  <div class="admincard"><h3>All Products</h3><div id="adminProducts">Loading...</div></div>
+  <div class="admincard"><h3>Customer Orders</h3><button class="btn" onclick="loadAdminOrders()">Refresh Orders</button><div id="adminOrders">Refresh to load orders.</div></div>
+ </div>
+</section>
+
+<footer>
+ <div class="logo">JS JEWELLERY</div>
+ <p>Timeless Beauty. Everyday Elegance.</p>
+ <p>© 2026 JS JEWELLERY</p>
+</footer>
+
+<button id="voiceBtn" onclick="toggleVoice()">🔊 Hindi Guide</button>
+<div id="toast" role="status"></div>
+
+<div class="overlay" id="productModal" onclick="if(event.target===this)closeProduct()">
+ <div class="dialog" id="productDetails"></div>
+</div>
+
+<div class="overlay" id="checkoutModal" onclick="if(event.target===this)closeCODCheckout()">
+ <div class="dialog">
+  <div class="dialoghead"><h2>Cash on Delivery</h2><button class="close" onclick="closeCODCheckout()">✕</button></div>
+  <p id="checkoutItems" style="background:#f7f2e8;padding:12px;border-radius:6px;margin:12px 0"></p>
+  <form id="codForm" onsubmit="placeCODOrder(event)">
+   <div class="formgrid">
+    <div class="field"><label>Customer Name *</label><input id="customerName" required></div>
+    <div class="field"><label>Mobile Number *</label><input id="customerMobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div>
+    <div class="field full"><label>Full Address *</label><textarea id="customerAddress" rows="2" required></textarea></div>
+    <div class="field"><label>City *</label><input id="customerCity" required></div>
+    <div class="field"><label>State *</label><input id="customerState" required></div>
+    <div class="field"><label>PIN Code *</label><input id="customerPincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div>
+    <div class="field full"><label>Order Note (Optional)</label><textarea id="customerNote" rows="2"></textarea></div>
+   </div>
+   <p style="font-size:13px;color:#765b2c">Payment: Cash on Delivery (COD) only. No online payment.</p>
+   <button class="btn" id="placeOrderBtn" type="submit">Place COD Order</button>
+   <p id="orderMessage" role="status"></p>
+  </form>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://wcgapibtjzgsuqgjktwn.supabase.co";
+const SUPABASE_KEY="sb_publishable__BTemOJRGUZh4varajhzfw_cQuUiUBp";
+const WHATSAPP_NUMBER="917568387383";
+const BUCKET="product-images";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let products=[],cart=[],activeCategory="All",adminUser=null,adminAccessOpen=false;
+let selectedImageFile=null;
+
+let voiceEnabled=false;
+let voiceSpeaking=false;
+let voiceQueue=[];
+let welcomeStarted=false;
+let voiceCurrentMessage="";
+
+const $=id=>document.getElementById(id);
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function money(value){
+ const n=Number(value);
+ return "₹"+(Number.isFinite(n)?n:0).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+
+function fallbackImage(){
+ return "https://placehold.co/500x400/f2eadb/99702e?text=JS+JEWELLERY";
+}
+
+function showToast(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ clearTimeout(showToast.timer);
+ showToast.timer=setTimeout(()=>$("toast").style.display="none",3500);
+}
+
+// HINDI VOICE GUIDE
+function updateVoiceButton(){
+ $("voiceBtn").textContent=voiceSpeaking?"⏹ Stop Guide":(voiceEnabled?"🔊 Hindi Guide: ON":"🔊 Hindi Guide: OFF");
+}
+
+function getHindiVoice(){
+ const voices=window.speechSynthesis.getVoices();
+ return voices.find(v=>/^hi(-|_)/i.test(v.lang))||
+  voices.find(v=>(v.lang||"").toLowerCase().includes("hi"))||null;
+}
+
+function speakNext(){
+ if(!voiceEnabled||voiceSpeaking||!voiceQueue.length)return;
+
+ const message=voiceQueue.shift();
+ const utterance=new SpeechSynthesisUtterance(message);
+
+ utterance.lang="hi-IN";
+ utterance.rate=.88;
+ utterance.pitch=1;
+ utterance.volume=1;
+
+ const voice=getHindiVoice();
+ if(voice)utterance.voice=voice;
+
+ voiceSpeaking=true;
+ voiceCurrentMessage=message;
+ updateVoiceButton();
+
+ utterance.onend=()=>{
+  voiceSpeaking=false;
+  voiceCurrentMessage="";
+  updateVoiceButton();
+  speakNext();
+ };
+
+ utterance.onerror=()=>{
+  voiceSpeaking=false;
+  voiceCurrentMessage="";
+  updateVoiceButton();
+  speakNext();
+ };
+
+ window.speechSynthesis.speak(utterance);
+}
+
+function speakHint(message){
+ if(!voiceEnabled||!("speechSynthesis" in window)||!message)return;
+
+ voiceQueue=[];
+ if(voiceSpeaking){
+  window.speechSynthesis.cancel();
+  voiceSpeaking=false;
+ }
+ voiceQueue.push(message);
+ speakNext();
+}
+
+function startWelcomeGuide(){
+ if(welcomeStarted||!voiceEnabled)return;
+ welcomeStarted=true;
+
+ speakHint(
+  "नमस्ते! JS Jewellery में आपका स्वागत है। " +
+  "यहाँ आप jewellery के प्रोडक्ट देख सकते हैं। " +
+  "Collection में जाकर प्रोडक्ट चुनें। Search बॉक्स में प्रोडक्ट का नाम लिखें। " +
+  "View Details से फोटो, कीमत और पूरी जानकारी देखें। WhatsApp Order दबाकर सीधे दुकान को ऑर्डर संदेश भेजें। " +
+  "Order COD दबाकर वेबसाइट पर कैश ऑन डिलीवरी चुनें। इसके लिए नाम, दस अंकों का मोबाइल, पूरा पता, शहर, राज्य और छह अंकों का पिन कोड भरें।"
+ );
+}
+
+function toggleVoice(){
+ if(!("speechSynthesis" in window)){
+  showToast("आपके Browser में Voice Guide उपलब्ध नहीं है।");
+  return;
+ }
+
+ if(voiceEnabled){
+  voiceEnabled=false;
+  voiceQueue=[];
+  window.speechSynthesis.cancel();
+  voiceSpeaking=false;
+  voiceCurrentMessage="";
+  updateVoiceButton();
+  showToast("Hindi Guide बंद है।");
+  return;
+ }
+
+ voiceEnabled=true;
+ welcomeStarted=false;
+ updateVoiceButton();
+ startWelcomeGuide();
+ showToast("Hindi Guide चालू है।");
+}
+
+function enableVoiceAfterInteraction(){
+ if(welcomeStarted||voiceEnabled)return;
+ if(!("speechSynthesis" in window))return;
+
+ voiceEnabled=true;
+ updateVoiceButton();
+ startWelcomeGuide();
+}
+
+function setupLiveVoiceGuide(){
+ const clickGuides=[
+  {match:"Details",say:"यहाँ प्रोडक्ट की पूरी जानकारी और कीमत देख सकते हैं।"},
+  {match:"WhatsApp Order",say:"यह विकल्प सीधे WhatsApp पर इस प्रोडक्ट का ऑर्डर संदेश तैयार करेगा। वहाँ Send दबाएँ।"},
+  {match:"Order on WhatsApp",say:"WhatsApp खुलेगा। प्रोडक्ट का नाम और कीमत संदेश में होगी। ऑर्डर भेजने के लिए Send दबाएँ।"},
+  {match:"View Details",say:"यहाँ फोटो, कीमत और प्रोडक्ट का विवरण बड़े रूप में देख सकते हैं।"},
+  {match:"Order COD",say:"यह विकल्प कैश ऑन डिलीवरी फॉर्म खोलेगा। नाम, मोबाइल और पूरा पता भरें।"},
+  {match:"Buy with Cash on Delivery",say:"कैश ऑन डिलीवरी फॉर्म खुलेगा। अपनी डिलीवरी जानकारी भरें और ऑर्डर भेजें।"},
+  {match:"Login",say:"एडमिन लॉगिन के लिए अपना रजिस्टर्ड ईमेल और पासवर्ड भरें।"},
+  {match:"Logout",say:"आप एडमिन अकाउंट से लॉगआउट हो रहे हैं।"},
+  {match:"Edit",say:"यहाँ प्रोडक्ट की जानकारी बदल सकते हैं।"},
+  {match:"Delete",say:"यह प्रोडक्ट डिलीट करने का विकल्प है।"},
+  {match:"Refresh Orders",say:"यहाँ क्लिक करके ग्राहक के ऑर्डर फिर से लोड कर सकते हैं।"},
+  {match:"Clear Form",say:"यह बटन प्रोडक्ट फॉर्म खाली कर देगा।"},
+  {match:"Explore Collection",say:"अब आप jewellery collection देख सकते हैं।"},
+  {match:"WhatsApp",say:"WhatsApp खुलेगा। वहाँ दुकान को अपना सवाल या ऑर्डर भेजें।"},
+  {match:"Place COD Order",say:"आपका ऑर्डर भेजा जा रहा है। कृपया प्रतीक्षा करें।"}
+ ];
+
+ document.addEventListener("click",function(event){
+  const el=event.target.closest("button,a");
+  if(!el||el.id==="voiceBtn")return;
+
+  const text=(el.innerText||el.textContent||"").trim();
+
+  for(const item of clickGuides){
+   if(text===item.match){
+    speakHint(item.say);
+    return;
+   }
+  }
+
+  if(el.closest("#categoryButtons")){
+   speakHint("आपने "+text+" कैटेगरी चुनी है। अब इसी कैटेगरी के प्रोडक्ट दिखेंगे।");
+   return;
+  }
+
+  if(el.closest("nav")){
+   const href=el.getAttribute("href");
+   const guides={
+    "#home":"आप Home सेक्शन में हैं।",
+    "#shop":"आप Collection में हैं। यहाँ प्रोडक्ट देख और खरीद सकते हैं।",
+    "#about":"यह JS Jewellery के बारे में जानकारी है।",
+    "#contact":"यह Contact सेक्शन है। WhatsApp से संपर्क कर सकते हैं।",
+    "#admin":"यह Admin Dashboard है। अधिकृत एडमिन यहाँ लॉगिन कर सकता है।"
+   };
+   if(guides[href])speakHint(guides[href]);
+  }
+ });
+
+ const fieldGuides={
+  searchBox:"Search बॉक्स में प्रोडक्ट का नाम लिखकर jewellery खोजें।",
+  customerName:"यहाँ अपना पूरा नाम भरें।",
+  customerMobile:"यहाँ अपना दस अंकों का सही मोबाइल नंबर भरें।",
+  customerAddress:"यहाँ मकान नंबर, गली, मोहल्ला और लैंडमार्क सहित पूरा पता लिखें।",
+  customerCity:"यहाँ अपने शहर का नाम भरें।",
+  customerState:"यहाँ अपने राज्य का नाम भरें।",
+  customerPincode:"यहाँ अपने इलाके का छह अंकों का PIN Code भरें।",
+  customerNote:"यह वैकल्पिक है। डिलीवरी के लिए कोई विशेष निर्देश लिख सकते हैं।",
+  adminEmail:"यहाँ एडमिन का रजिस्टर्ड ईमेल भरें।",
+  adminPassword:"यहाँ एडमिन पासवर्ड भरें।",
+  pName:"यहाँ प्रोडक्ट का नाम लिखें।",
+  pPrice:"यहाँ प्रोडक्ट की कीमत रुपये में भरें।",
+  pCategory:"यहाँ प्रोडक्ट की कैटेगरी चुनें।",
+  pFile:"यहाँ टैप करके मोबाइल गैलरी से प्रोडक्ट की फोटो चुनें।",
+  pImage:"यहाँ फोटो का ऑनलाइन लिंक डाल सकते हैं।",
+  pDescription:"यहाँ प्रोडक्ट का विवरण लिखें।"
+ };
+
+ document.addEventListener("focusin",function(event){
+  const id=event.target.id;
+  if(fieldGuides[id])speakHint(fieldGuides[id]);
+ });
+
+ document.addEventListener("change",function(event){
+  const el=event.target;
+  if(el.id==="customerMobile"&&el.value.length===10){
+   speakHint("मोबाइल नंबर भर दिया गया है। अब पूरा डिलीवरी पता भरें।");
+  }
+  if(el.id==="customerPincode"&&el.value.length===6){
+   speakHint("पिन कोड भर दिया गया है। अब Place COD Order दबाएँ।");
+  }
+ });
+
+ let checkoutWasOpen=false;
+ const checkoutObserver=new MutationObserver(()=>{
+  const open=$("checkoutModal").style.display==="flex";
+  if(open&&!checkoutWasOpen){
+   checkoutWasOpen=true;
+   speakHint(
+    "कैश ऑन डिलीवरी फॉर्म खुल गया है। पहले अपना नाम भरें। " +
+    "फिर दस अंकों का मोबाइल नंबर। इसके बाद पूरा पता, शहर, राज्य और छह अंकों का पिन कोड भरें। " +
+    "ऑर्डर नोट वैकल्पिक है। सभी जरूरी जानकारी भरने के बाद Place COD Order दबाएँ। " +
+    "भुगतान सामान मिलने पर नकद करना है।"
+   );
+  }
+  if(!open)checkoutWasOpen=false;
+ });
+ checkoutObserver.observe($("checkoutModal"),{attributes:true,attributeFilter:["style"]});
+
+
+}
+
+// PRODUCTS
+async function loadProducts(){
+ $("productGrid").innerHTML='<div class="empty">Loading products...</div>';
+
+ const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+
+ if(error){
+  console.error("Products load:",error);
+  $("productGrid").innerHTML='<div class="empty">Products load नहीं हुए: '+esc(error.message)+'</div>';
+  return;
+ }
+
+ products=data||[];
+ renderProducts();
+ if(adminUser)renderAdminProducts();
+}
+
+function chooseCategory(value,button){
+ activeCategory=value;
+ document.querySelectorAll("#categoryButtons button").forEach(b=>b.classList.remove("selected"));
+ if(button)button.classList.add("selected");
+ renderProducts();
+}
+
+function renderProducts(){
+ const search=$("searchBox").value.trim().toLowerCase();
+ const list=products.filter(p=>{
+  const text=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
+  return(activeCategory==="All"||String(p.category||"").toLowerCase()===activeCategory.toLowerCase())&&text.includes(search);
+ });
+
+ if(!list.length){
+  $("productGrid").innerHTML='<div class="empty">अभी कोई Product उपलब्ध नहीं है।</div>';
+  return;
+ }
+
+ $("productGrid").innerHTML=list.map(p=>`
+ <article class="product">
+  <img src="${esc(p.image_url||fallbackImage())}" onerror="this.onerror=null;this.src='${fallbackImage()}'" alt="${esc(p.name)}" loading="lazy">
+  <div class="product-info">
+   <div style="font-size:12px;color:#888">${esc(p.category||"Jewellery")}</div>
+   <h3>${esc(p.name)}</h3>
+   <div class="price">${money(p.price)}</div>
+   <div class="actions">
+    <button class="btn linebtn" onclick="showProduct('${esc(p.id)}')">View Details</button>
+    <button class="btn" onclick="orderOnWhatsApp('${esc(p.id)}')">WhatsApp Order</button>
+    <button class="btn darkbtn" onclick="buyNow('${esc(p.id)}')">Order COD</button>
+   </div>
+  </div>
+ </article>`).join("");
+}
+
+function showProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ const image=esc(p.image_url||fallbackImage());
+ $("productDetails").innerHTML=`
+ <div class="dialoghead"><span class="detail-category">${esc(p.category||"Jewellery")}</span><button class="close" aria-label="Close details" onclick="closeProduct()">✕</button></div>
+ <div class="detail-layout">
+  <div><img src="${image}" onerror="this.onerror=null;this.src='${fallbackImage()}'" alt="${esc(p.name)}"></div>
+  <div class="detail-copy">
+   <div style="font-size:12px;letter-spacing:2px;color:#a4772c">JS JEWELLERY COLLECTION</div>
+   <h2>${esc(p.name)}</h2>
+   <div class="price" style="font-size:26px">${money(p.price)}</div>
+   <p>${esc(p.description||"सुंदर और खास मौकों के लिए JS JEWELLERY का खूबसूरत डिज़ाइन।")}</p>
+   <div class="detail-actions">
+    <button class="btn" onclick="orderOnWhatsApp('${esc(p.id)}')">Order on WhatsApp</button>
+    <button class="btn darkbtn" onclick="buyNow('${esc(p.id)}')">Buy with Cash on Delivery</button>
+   </div>
+   <p style="font-size:12px;color:#8b806f">WhatsApp पर ऑर्डर की पुष्टि दुकान से होगी। COD ऑर्डर वेबसाइट पर भेज सकते हैं।</p>
+  </div>
+ </div>`;
+ $("productModal").style.display="flex";
+ speakHint("प्रोडक्ट की पूरी जानकारी खुल गई है। यहाँ फोटो, नाम, कीमत और विवरण देख सकते हैं। WhatsApp पर ऑर्डर करने के लिए पहला बटन दबाएँ, या कैश ऑन डिलीवरी के लिए दूसरा बटन दबाएँ।");
+}
+
+function closeProduct(){$("productModal").style.display="none";}
+
+// DIRECT PRODUCT ORDERING — no customer cart
+function buyNow(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ cart=[{...p,qty:1}];
+ openCODCheckout();
+ speakHint("कैश ऑन डिलीवरी चुना गया है। अब अपना नाम, मोबाइल नंबर और डिलीवरी का पूरा पता भरें।");
+}
+function orderOnWhatsApp(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ const message=`नमस्ते JS JEWELLERY!\nमुझे यह प्रोडक्ट ऑर्डर करना है:\nप्रोडक्ट: ${p.name}\nकीमत: ${money(p.price)}\nकृपया ऑर्डर की उपलब्धता और डिलीवरी की पुष्टि करें।`;
+ const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+ const opened=window.open(url,"_blank");
+ if(!opened) window.location.href=url;
+ speakHint("WhatsApp ऑर्डर तैयार है। WhatsApp में भेजने का बटन दबाकर दुकान को अपना ऑर्डर भेजें।");
+}
+
+function cartTotal(){return cart.reduce((sum,p)=>sum+Number(p.price)*p.qty,0);}
+
+// COD CHECKOUT
+function openCODCheckout(){
+ if(!cart.length){
+  showToast("कृपया पहले प्रोडक्ट चुनें।");
+  speakHint("पहले किसी प्रोडक्ट पर Order COD दबाएँ या WhatsApp Order चुनें।");
+  return;
+ }
+
+ $("checkoutItems").textContent="Order: "+cart.map(p=>p.name+" × "+p.qty).join(", ")+" | Total: "+money(cartTotal());
+ $("orderMessage").textContent="";
+ $("checkoutModal").style.display="flex";
+ speakHint("कैश ऑन डिलीवरी फॉर्म खुल गया है। अपना नाम, दस अंकों का मोबाइल नंबर, पूरा पता, शहर, राज्य और छह अंकों का पिन कोड भरें। फिर Place COD Order दबाएँ।");
+}
+
+function closeCODCheckout(){$("checkoutModal").style.display="none";}
+
+async function placeCODOrder(event){
+ event.preventDefault();
+
+ if(!cart.length){
+  showToast("Cart खाली है।");
+  return;
+ }
+
+ const btn=$("placeOrderBtn"),msg=$("orderMessage");
+
+ const customer={
+  name:$("customerName").value.trim(),
+  mobile:$("customerMobile").value.trim(),
+  address:$("customerAddress").value.trim(),
+  city:$("customerCity").value.trim(),
+  state:$("customerState").value.trim(),
+  pincode:$("customerPincode").value.trim(),
+  note:$("customerNote").value.trim()
+ };
+
+ if(!customer.name||!/^[0-9]{10}$/.test(customer.mobile)||!customer.address){
+  msg.textContent="कृपया नाम, सही 10 अंकों का मोबाइल और पूरा पता भरें।";
+  speakHint("कृपया अपना नाम, दस अंकों का सही मोबाइल नंबर और पूरा पता भरें।");
+  return;
+ }
+
+ if(!customer.city||!customer.state||!/^[0-9]{6}$/.test(customer.pincode)){
+  msg.textContent="कृपया City, State और सही 6 अंकों का PIN Code भरें।";
+  speakHint("कृपया अपना शहर, राज्य और सही छह अंकों का पिन कोड भरें।");
+  return;
+ }
+
+ const items=cart.map(p=>({
+  id:String(p.id),
+  name:String(p.name),
+  price:Number(p.price),
+  quantity:Number(p.qty)
+ }));
+
+ if(items.some(x=>!Number.isFinite(x.price)||x.price<0||!Number.isInteger(x.quantity)||x.quantity<1)){
+  msg.textContent="प्रोडक्ट की जानकारी सही नहीं है। कृपया फिर से कोशिश करें।";
+  return;
+ }
+
+ const total=Number(cartTotal().toFixed(2));
+
+ const order={
+  customer_name:customer.name,
+  mobile:customer.mobile,
+  address:customer.address,
+  city:customer.city,
+  state:customer.state,
+  pincode:customer.pincode,
+  note:customer.note||null,
+  items:items,
+  total:total,
+  order_method:"COD",
+  status:"Pending"
+ };
+
+ btn.disabled=true;
+ btn.textContent="Order भेज रहे हैं...";
+ msg.style.color="#765b2c";
+ msg.textContent="कृपया प्रतीक्षा करें...";
+
+ try{
+  const {error}=await db.from("orders").insert(order);
+  if(error)throw error;
+
+  msg.style.color="#187044";
+  msg.textContent="आपका COD Order सफलतापूर्वक भेज दिया गया है। धन्यवाद!";
+  showToast("आपका COD order save हो गया है!");
+
+  cart=[];
+  $("codForm").reset();
+
+  speakHint("आपका कैश ऑन डिलीवरी ऑर्डर सफलतापूर्वक भेज दिया गया है। धन्यवाद।");
+  setTimeout(closeCODCheckout,2200);
+
+ }catch(error){
+  console.error("Order insert error:",error);
+  msg.style.color="#b3261e";
+  msg.textContent="Order save नहीं हुआ: "+(error.message||"Database error");
+  showToast("Order error: "+(error.message||"Database error"));
+  speakHint("आपका ऑर्डर सेव नहीं हो पाया। कृपया स्क्रीन पर दिया गया एरर देखें।");
+
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Place COD Order";
+ }
+}
+
+// WHATSAPP CONTACT
+function contactWhatsApp(){
+ window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello JS JEWELLERY! I have an enquiry."),"_blank");
+ speakHint("WhatsApp पर JS Jewellery से संपर्क किया जा रहा है।");
+}
+
+// ADMIN AUTH
+function openAdminAccess(){
+ adminAccessOpen=true;
+ $("admin").scrollIntoView({behavior:"smooth",block:"start"});
+ if(!adminUser){
+  $("loginBox").style.display="block";
+  speakHint("Private admin login खुल गया है। केवल अधिकृत स्टोर एडमिन ही लॉगिन करें।");
+ }
+}
+function setAdminView(isAdmin){
+ $("loginBox").style.display=isAdmin?"none":(adminAccessOpen?"block":"none");
+ $("adminPanel").style.display=isAdmin?"block":"none";
+}
+
+async function verifyAdmin(){
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+
+ if(sessionError||!session){
+  adminUser=null;
+  setAdminView(false);
+  return false;
+ }
+
+ const {data,error}=await db.rpc("is_store_admin");
+
+ if(error||data!==true){
+  adminUser=null;
+  setAdminView(false);
+  return false;
+ }
+
+ adminUser=session.user;
+ setAdminView(true);
+ renderAdminProducts();
+ loadAdminOrders();
+ return true;
+}
+
+async function adminLogin(){
+ const email=$("adminEmail").value.trim();
+ const password=$("adminPassword").value;
+
+ if(!email||!password){
+  $("loginMessage").textContent="Email और Password भरें।";
+  return;
+ }
+
+ $("loginMessage").textContent="Please wait...";
+
+ const {error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  $("loginMessage").textContent=error.message;
+  return;
+ }
+
+ const success=await verifyAdmin();
+
+ if(!success){
+  await db.auth.signOut();
+  $("loginMessage").textContent="इस account को Store Admin permission नहीं मिली।";
+  return;
+ }
+
+ $("loginMessage").textContent="";
+ showToast("Admin Login Successful!");
+ speakHint("एडमिन लॉगिन सफल हुआ। अब आप प्रोडक्ट जोड़, बदल और हटा सकते हैं तथा ग्राहक ऑर्डर देख सकते हैं।");
+}
+
+async function adminLogout(){
+ await db.auth.signOut();
+ adminUser=null;
+ setAdminView(false);
+ showToast("Logged out");
+ speakHint("एडमिन लॉगआउट हो गया है।");
+}
+
+// STORAGE IMAGE UPLOAD
+$("pFile").addEventListener("change",function(){
+ const file=this.files&&this.files[0];
+ selectedImageFile=file||null;
+
+ if(!file){
+  $("imagePreview").style.display="none";
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  showToast("केवल JPG, PNG और WEBP फोटो चुनें।");
+  this.value="";
+  selectedImageFile=null;
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  showToast("फोटो 5 MB से छोटी होनी चाहिए।");
+  this.value="";
+  selectedImageFile=null;
+  return;
+ }
+
+ const previewUrl=URL.createObjectURL(file);
+ $("imagePreview").src=previewUrl;
+ $("imagePreview").style.display="block";
+ $("uploadStatus").textContent="Photo selected successfully.";
+
+ speakHint("गैलरी से प्रोडक्ट की फोटो चुन ली गई है। अब Save Product दबाकर सेव कर सकते हैं।");
+});
+
+async function uploadProductImage(file){
+ if(!file)return null;
+
+ const extension=file.name.split(".").pop().toLowerCase();
+ const safeExtension=["jpg","jpeg","png","webp"].includes(extension)?extension:"jpg";
+ const filePath=Date.now()+"-"+crypto.randomUUID()+"."+safeExtension;
+
+ const {error}=await db.storage.from(BUCKET).upload(filePath,file,{
+  contentType:file.type,
+  upsert:false
+ });
+
+ if(error)throw error;
+
+ const {data}=db.storage.from(BUCKET).getPublicUrl(filePath);
+ return data.publicUrl;
+}
+
+// PRODUCT SAVE / EDIT
+async function saveProduct(event){
+ event.preventDefault();
+
+ if(!adminUser){
+  showToast("पहले Admin Login करें।");
+  return;
+ }
+
+ const id=$("editId").value;
+ const name=$("pName").value.trim();
+ const productPrice=Number($("pPrice").value);
+
+ if(!name||!Number.isFinite(productPrice)||productPrice<0){
+  showToast("Product Name और सही Price भरें।");
+  return;
+ }
+
+ $("saveButton").disabled=true;
+ $("saveButton").textContent="Saving...";
+ $("uploadStatus").textContent="Saving product...";
+
+ try{
+  let imageUrl=$("pImage").value.trim()||null;
+
+  if(selectedImageFile){
+   $("uploadStatus").textContent="Uploading photo...";
+   imageUrl=await uploadProductImage(selectedImageFile);
+  }
+
+  const record={
+   name,
+   price:productPrice,
+   category:$("pCategory").value,
+   description:$("pDescription").value.trim(),
+   image_url:imageUrl
+  };
+
+  const result=id
+   ?await db.from("products").update(record).eq("id",id)
+   :await db.from("products").insert(record);
+
+  if(result.error)throw result.error;
+
+  resetProductForm();
+  await loadProducts();
+
+  showToast(id?"Product Updated!":"Product Added Successfully!");
+  speakHint(id?"प्रोडक्ट सफलतापूर्वक अपडेट हो गया है।":"नया प्रोडक्ट सफलतापूर्वक सेव हो गया है।");
+
+ }catch(error){
+  console.error("Product save:",error);
+  showToast("Error: "+(error.message||"Product save नहीं हुआ"));
+  $("uploadStatus").textContent="Upload/save failed.";
+  speakHint("प्रोडक्ट सेव नहीं हो पाया। कृपया स्क्रीन पर दिया गया एरर देखें।");
+
+ }finally{
+  $("saveButton").disabled=false;
+  $("saveButton").textContent="Save Product";
+ }
+}
+
+function editProduct(id){
+ if(!adminUser)return;
+
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+
+ $("editId").value=p.id;
+ $("pName").value=p.name||"";
+ $("pPrice").value=p.price??"";
+ $("pCategory").value=p.category||"Other";
+ $("pImage").value=p.image_url||"";
+ $("pDescription").value=p.description||"";
+ $("pFile").value="";
+ selectedImageFile=null;
+
+ if(p.image_url){
+  $("imagePreview").src=p.image_url;
+  $("imagePreview").style.display="block";
+ }else{
+  $("imagePreview").style.display="none";
+ }
+
+ $("saveButton").textContent="Update Product";
+ $("productForm").scrollIntoView({behavior:"smooth"});
+ speakHint("आप प्रोडक्ट एडिट कर रहे हैं। जानकारी बदलकर Update Product दबाएँ।");
+}
+
+function resetProductForm(){
+ $("productForm").reset();
+ $("editId").value="";
+ selectedImageFile=null;
+ $("imagePreview").style.display="none";
+ $("uploadStatus").textContent="";
+ $("saveButton").textContent="Save Product";
+}
+
+async function deleteProduct(id){
+ if(!adminUser)return;
+ if(!confirm("क्या आप यह Product Delete करना चाहते हैं?"))return;
+
+ const {error}=await db.from("products").delete().eq("id",id);
+
+ if(error){
+  showToast("Delete Error: "+error.message);
+  return;
+ }
+
+ await loadProducts();
+ showToast("Product deleted.");
+ speakHint("प्रोडक्ट डिलीट कर दिया गया है।");
+}
+
+function renderAdminProducts(){
+ if(!adminUser)return;
+
+ if(!products.length){
+  $("adminProducts").innerHTML="<p>अभी कोई Product नहीं है।</p>";
+  return;
+ }
+
+ $("adminProducts").innerHTML=products.map(p=>`
+ <div class="admin-list">
+  <div style="display:flex;align-items:center;gap:10px">
+   <img src="${esc(p.image_url||fallbackImage())}" onerror="this.src='${fallbackImage()}'" alt="">
+   <div><b>${esc(p.name)}</b><br><span style="color:#bbb">${money(p.price)} · ${esc(p.category)}</span></div>
+  </div>
+  <div>
+   <button class="btn linebtn" onclick="editProduct('${esc(p.id)}')">Edit</button>
+   <button class="btn darkbtn" onclick="deleteProduct('${esc(p.id)}')">Delete</button>
+  </div>
+ </div>`).join("");
+}
+
+// ADMIN ORDERS
+async function loadAdminOrders(){
+ if(!adminUser)return;
+
+ $("adminOrders").innerHTML="Loading orders...";
+
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
+
+ if(error){
+  $("adminOrders").textContent="Orders load error: "+error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  $("adminOrders").innerHTML="<p>अभी कोई order नहीं है।</p>";
+  return;
+ }
+
+ $("adminOrders").innerHTML=data.map(o=>`
+ <div class="admin-list" style="align-items:flex-start">
+  <div>
+   <b>Order #${esc(o.id)} · ${esc(o.customer_name)}</b>
+   <div style="color:#ccc;font-size:13px">${esc(o.mobile)} · ${esc(o.address)}</div>
+   <div style="color:#ccc;font-size:13px">${esc(o.city||"")} ${esc(o.state||"")} ${esc(o.pincode||"")}</div>
+   <div style="color:#e3c78b">${money(o.total)} · ${esc(o.order_method||"")} · ${esc(o.status)}</div>
+   <div style="color:#ccc;font-size:12px">${esc(JSON.stringify(o.items))}</div>
+  </div>
+ </div>`).join("");
+}
+
+// STARTUP
+async function startWebsite(){
+ updateVoiceButton();
+ setupLiveVoiceGuide();
+
+ try{
+  await loadProducts();
+  await verifyAdmin();
+ }catch(error){
+  console.error("Website startup error:",error);
+  showToast("Website load error: "+error.message);
+ }
+}
+
+startWebsite();
+
+// Voice starts after the first user interaction, as mobile browsers require it.
+if("speechSynthesis" in window){
+ document.addEventListener("pointerdown",enableVoiceAfterInteraction,{once:true,passive:true});
+ document.addEventListener("keydown",enableVoiceAfterInteraction,{once:true});
+}
+
+db.auth.onAuthStateChange((event)=>{
+ if(event==="SIGNED_OUT"){
+  adminUser=null;
+  setAdminView(false);
+ }
+});
+</script>
+</body>
+</html>
